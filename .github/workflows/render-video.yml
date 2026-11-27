@@ -1,0 +1,43 @@
+name: Render Hoşgör commercial MP4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'render-video.js'
+      - 'package.json'
+      - '.github/workflows/render-video.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install dependencies and Chromium
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Render 30-second MP4
+        run: npm run render
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosgor-reklam-mp4
+          path: output/hosgor-reklam.mp4
+          if-no-files-found: error
+          retention-days: 30
