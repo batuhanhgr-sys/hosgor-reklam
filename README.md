@@ -1,24 +1,13 @@
 # HOŞGÖR REKLAM
 
-Hoşgör Madeni Yağlar için tamamen kodla oluşturulmuş 30 saniyelik 2D çizgi film servis reklamı.
+Hoşgör Madeni Yağlar için stilize, yüksek kaliteli 3D servis reklamı. Önceki reklam arşiv kopyası olarak korunur.
 
-## İçerik
-- 16:9 yatay sahne (1280×720), 30 saniye
-- Aracın servise girişi ve hidrolik liftte yükselmesi
-- Eski motor yağının boşaltılması
-- Yağ filtresi ve hava filtresinin değiştirilmesi
-- Yeni motor yağı doldurulması
-- Aracın indirilmesi, ustanın el sallaması ve aracın çıkışı
-- Harici görsel, ücretli API veya AI video kredisi gerekmez
+## Film
+30 saniye • 16:9 • 1280×720 • 24 fps. Araç servise girer ve liftte yükselir; eski yağ boşaltılır, filtreler yenilenir, kaliteli yağ doldurulur, kontroller tamamlanır ve usta müşteriyi uğurlar.
 
-## Çalıştırma
-`index.html` dosyasını Chrome veya Edge ile açıp Oynat düğmesine basın.
+Önceki reklam: archive/eski-reklam-2d.html
 
-## MP4 dışa aktarma (ücretsiz)
-Node.js ve FFmpeg kurun. Ardından proje klasöründe:
-```bash
-npm install
-npx playwright install chromium
-npm run render
-```
-Çıktı: `output/hosgor-reklam.mp4`. Render işlemi yerel bilgisayarınızda gerçekleşir.
+## Ücretsiz MP4
+GitHub Actions reklam kaynakları değişince MP4 üretir. İndirme: Actions → Render Hoşgör commercial MP4 → ilgili başarılı çalıştırma → Artifacts → hosgor-reklam-mp4. Aynı workflow, Actions sayfasındaki Run workflow seçeneğiyle elle de başlatılabilir.
+
+Yerelde Node.js, Chromium ve FFmpeg ile npm install, npx playwright install chromium, npm run render komutlarını çalıştırın. Çıktı: output/hosgor-reklam-3d.mp4.

@@ -1,18 +1,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
-const fs = require('node:fs');
-const path = require('node:path');
-(async () => {
- const out=path.join(__dirname,'output'), frames=path.join(out,'frames');
- fs.mkdirSync(frames,{recursive:true});
- const browser=await chromium.launch({headless:true});
- const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
- await page.goto('file://'+path.join(__dirname,'index.html'));
- for(let i=0;i<900;i++){
-  await page.evaluate(t=>window.setAnimationTime(t),i/30);
-  await page.screenshot({path:path.join(frames,'frame-'+String(i).padStart(4,'0')+'.png')});
- }
- await browser.close();
- const ff=spawn('ffmpeg',['-y','-framerate','30','-i',path.join(frames,'frame-%04d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',path.join(out,'hosgor-reklam.mp4')],{stdio:'inherit'});
- ff.on('close',code=>{if(code!==0)process.exit(code||1);console.log('MP4 hazır: output/hosgor-reklam.mp4')});
-})();
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const root=__dirname,out=path.join(root,'output'),frames=path.join(out,'frames');fs.mkdirSync(frames,{recursive:true});
+const server=http.createServer((req,res)=>{const f=path.join(root,decodeURIComponent(req.url==='/'?'index.html':req.url.split('?')[0].slice(1)));if(!f.startsWith(root)){res.writeHead(403).end();return}fs.readFile(f,(e,d)=>{if(e){res.writeHead(404).end();return}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(d)})});
+server.listen(4173,'127.0.0.1');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl']});const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});page.on('pageerror',e=>console.error(e));await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:120000});await page.waitForFunction(()=>typeof window.setAnimationTime==='function',{timeout:120000});for(let i=0;i<720;i++){await page.evaluate(async t=>{window.setAnimationTime(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))},i/24);await page.screenshot({path:path.join(frames,'frame-'+String(i).padStart(4,'0')+'.png')})}await browser.close();server.close();const ff=spawn('ffmpeg',['-y','-framerate','24','-i',path.join(frames,'frame-%04d.png'),'-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-t','30',path.join(out,'hosgor-reklam-3d.mp4')],{stdio:'inherit'});ff.on('close',c=>{if(c!==0)process.exit(c||1);console.log('MP4 hazır: output/hosgor-reklam-3d.mp4')})})().catch(e=>{console.error(e);server.close();process.exit(1)});
